@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register and Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        .container {
+            display: flex;
+            gap: 50px;
+        }
+
+        .box {
+            border: 1px solid #ccc;
+            padding: 20px;
+            width: 300px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        #registerOutput,
+        #loginOutput {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Register & Login</h1>
+
+
+    <div class="container">
+
+
+
+        <div class="box">
+
+            <h2>Register</h2>
+
+            <form id="personalDetails">
+
+                <label>First Name:</label>
+
+                <input
+                    type="text"
+                    id="firstname"
+                    required
+                >
+
+
+                <label>Last Name:</label>
+
+                <input
+                    type="text"
+                    id="lastname"
+                    required
+                >
+
+
+                <label>Email:</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    required
+                >
+
+
+                <label>Password:</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    required
+                >
+
+
+                <label>Confirm Password:</label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    required
+                >
+
+
+                <input
+                    type="submit"
+                    value="Register"
+                >
+
+            </form>
+
+            <div id="registerOutput"></div>
+
+        </div>
+
+
+
+
+        <div class="box">
+
+            <h2>Login</h2>
+
+            <form id="loginForm">
+
+                <label>Email:</label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    required
+                >
+
+
+                <label>Password:</label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    required
+                >
+
+
+                <input
+                    type="submit"
+                    value="Login"
+                >
+
+            </form>
+
+            <div id="loginOutput"></div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <script>
+
+
+        document
+            .getElementById("personalDetails")
+            .addEventListener("submit", (e) => {
+
+                e.preventDefault();
+
+
+                // Get previous users
+                const getData =
+                    JSON.parse(
+                        localStorage.getItem("userdata")
+                    ) || [];
+
+
+                // Get register form values
+                const firstname =
+                    document.getElementById("firstname").value;
+
+                const lastname =
+                    document.getElementById("lastname").value;
+
+                const email =
+                    document.getElementById("email").value;
+
+                const password =
+                    document.getElementById("password").value;
+
+                const confirmPassword =
+                    document.getElementById("confirmPassword").value;
+
+
+                // Check password
+                if (password !== confirmPassword) {
+
+                    alert("Password doesn't match");
+
+                    return;
+                }
+
+
+                // Check if email already exists
+                const existingUser = getData.find((user) => {
+
+                    return user.email === email;
+
+                });
+
+
+                if (existingUser) {
+
+                    alert("Email already registered");
+
+                    return;
+                }
+
+
+                // Create new user
+                const data = {
+
+                    firstname: firstname,
+
+                    lastname: lastname,
+
+                    email: email,
+
+                    password: password
+
+                };
+
+
+                // Add new user
+                getData.push(data);
+
+
+                // Save data
+                localStorage.setItem(
+                    "userdata",
+                    JSON.stringify(getData)
+                );
+
+
+                // Console output
+                console.clear();
+
+                console.log("Registered Users:");
+
+                console.table(getData);
+
+                console.log(
+                    "Total Number of Items:",
+                    getData.length
+                );
+
+
+                // Success message
+                document.getElementById(
+                    "registerOutput"
+                ).innerHTML =
+                    "Registration Successful!";
+
+
+                // Clear register form
+                document
+                    .getElementById("personalDetails")
+                    .reset();
+
+            });
+
+
+
+        document
+            .getElementById("loginForm")
+            .addEventListener("submit", (e) => {
+
+                e.preventDefault();
+
+
+                // Get registered users
+                const getData =
+                    JSON.parse(
+                        localStorage.getItem("userdata")
+                    ) || [];
+
+
+                // Get login values
+                const email =
+                    document.getElementById("loginEmail").value;
+
+                const password =
+                    document.getElementById("loginPassword").value;
+
+
+                // Find user
+                const user = getData.find((user) => {
+
+                    return user.email === email &&
+                           user.password === password;
+
+                });
+
+
+                // Check login
+                if (user) {
+
+                    document.getElementById(
+                        "loginOutput"
+                    ).innerHTML =
+                        `
+                        <p>Login Successful!</p>
+                        <p>Welcome ${user.firstname} ${user.lastname}</p>
+                        `;
+
+                    console.log("Login Successful");
+
+                    console.log("Logged in User:", user);
+
+                } 
+                else {
+
+                    document.getElementById(
+                        "loginOutput"
+                    ).innerHTML =
+                        "Invalid Email or Password";
+
+                    console.log("Login Failed");
+
+                }
+
+
+                // Clear login form
+                document
+                    .getElementById("loginForm")
+                    .reset();
+
+            });
+
+    </script>
+
+</body>
+
+</html>
